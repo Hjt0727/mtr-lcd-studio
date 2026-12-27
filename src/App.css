@@ -1,0 +1,239 @@
+.app-container {
+  display: flex;
+  flex-direction: column;
+  width: 100vw;
+  height: 100vh;
+  background-color: #1e1e1e;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+  font-family: sans-serif;
+  overflow: hidden;
+}
+
+.app-header {
+  padding: 16px 24px;
+  background-color: #2d2d2d;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #444;
+  flex-shrink: 0;
+  height: 60px;
+  box-sizing: border-box;
+  z-index: 20;
+}
+
+.app-header h1 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.main-layout {
+  display: flex;
+  flex: 1;
+  height: calc(100vh - 60px);
+  overflow: hidden;
+  position: relative;
+}
+
+.preview-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #111;
+  position: relative;
+  overflow: hidden;
+  padding: 20px;
+}
+
+.lcd-wrapper {
+  width: 1024px;
+  height: 256px;
+  transform: scale(min(65vw / 1024, 70vh / 256));
+  transform-origin: center center;
+  box-shadow: 0 15px 50px rgba(0, 0, 0, 0.8);
+  border-radius: 8px;
+  flex-shrink: 0;
+  background-color: #222;
+}
+
+/* 右侧固定属性面板 */
+.sidebar {
+  width: 380px;
+  background-color: #252526;
+  border-left: 1px solid #444;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 60px;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  transition: transform 0.3s ease;
+}
+
+.sidebar.collapsed {
+  transform: translateX(100%);
+}
+
+/* 侧栏折叠按钮 */
+.sidebar-toggle-btn {
+  position: fixed;
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 60px;
+  background-color: #333;
+  color: #fff;
+  border: 1px solid #444;
+  border-right: none;
+  border-radius: 6px 0 0 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  z-index: 30;
+  transition: right 0.3s ease;
+}
+
+.sidebar-toggle-btn.open {
+  right: 380px;
+}
+
+.sidebar-toggle-btn:hover {
+  background-color: #555;
+}
+
+.sidebar-content {
+  width: 380px;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-section {
+  padding: 16px;
+  border-bottom: 1px solid #333;
+}
+
+.panel-section h3 {
+  margin-top: 0;
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #ccc;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.form-group {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.form-group label {
+  font-size: 13px;
+  color: #aaa;
+}
+
+.form-group input[type="text"] {
+  width: 200px;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+.form-group input[type="color"] {
+  width: 50px;
+  height: 30px;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.form-group input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  cursor: pointer;
+}
+
+.form-group select {
+  width: 200px;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #fff;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+
+/* 模态框 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.modal-content {
+  background-color: #2d2d2d;
+  padding: 24px;
+  border-radius: 8px;
+  width: 400px;
+  border: 1px solid #444;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.modal-content h2 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  font-size: 18px;
+  color: #fff;
+}
+
+.modal-form-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.modal-form-group label {
+  font-size: 14px;
+  color: #ccc;
+}
+
+.modal-form-group input[type="number"] {
+  width: 100px;
+  padding: 6px;
+  background-color: #1e1e1e;
+  border: 1px solid #444;
+  color: #fff;
+  border-radius: 4px;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
