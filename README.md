@@ -2,7 +2,7 @@
 
 面向 Minecraft MTR（Minecraft Transit Railway）建造者的地铁 LCD / PIDS 动态导视屏制作工具。
 
-不用再手动拼几百张序列帧贴图，在可视化界面里编辑线路、站点、换乘与 Logo，一键模拟运行并导出精灵图 + `playback.json`，同时自动生成资源包目录、本地网页预览器和 JCM Scripted PIDS 转换参考。
+不用再手动拼几百张序列帧贴图，在可视化界面里编辑线路、站点、换乘与 Logo，一键模拟运行并导出序列帧，同时自动生成 `mtr_convert/` 可直接导入 Minecraft 的 JCM Scripted PIDS 资源包。
 
 [![Release](https://img.shields.io/github/v/release/Hjt0727/mtr-lcd-studio)](https://github.com/Hjt0727/mtr-lcd-studio/releases)
 [![License](https://img.shields.io/github/license/Hjt0727/mtr-lcd-studio)](LICENSE)
@@ -19,10 +19,8 @@
 - **运行模拟**：停站、站间行驶、黄色方向箭头、到站整段平移、下一站 / 终点站胶囊
 - **保存 / 读取工程**：`.mtr-lcd` 文件，兼容旧版单线路工程
 - **PNG 序列帧导出**：自定义 FPS、时长、停靠时长、行驶时长
-- **精灵图导出**：Sprite Sheet + `playback.json`，自动分片、自动清理旧文件
-- **资源包整理**：自动生成 `mtr_pack/`、`README.txt`、`pack_info.json`
+- **自动生成 JCM 资源包**：`mtr_convert/` 自带 `pack.mcmeta`、`frames/`、脚本与 `joban_custom_resources.json`，复制到 `resourcepacks` 即可在游戏中使用
 - **本地网页预览器**：自动生成 `preview.html`，支持播放 / 暂停 / 拖动进度
-- **JCM 转换参考**：自动生成 `mtr_convert/`，包含纹理、渲染脚本与资源注册参考
 - **Windows 分发**：portable 免安装版 + NSIS 安装版
 
 ---
@@ -46,38 +44,65 @@
 4. 点击 LCD 中任意站点，在 **站点属性** 修改站名、开启换乘、添加多条换乘线路。
 5. 点击顶部 **开始运行** 预览动画，**重置** 回到起点。
 6. 点击 **保存工程** 保存 `.mtr-lcd`，之后可继续编辑。
-7. 点击 **导出序列帧**，选择导出模式、FPS、时长、停靠 / 行驶秒数、每行帧数、导出目录。
-8. 导出完成后，目录内会自动生成精灵图、`playback.json`、`preview.html`、`mtr_pack/`、`mtr_convert/`、`README.txt`。
+7. 点击 **导出序列帧**，设置 FPS、时长、停靠 / 行驶秒数、导出目录。
+8. 导出完成后，目录内会自动生成：
+   - `frame_0000.png` ... 序列帧
+   - `preview.html`
+   - `mtr_pack/`
+   - `mtr_convert/`（可直接导入 Minecraft）
 
 ---
 
-## 导出目录结构
+## 在 Minecraft 中使用（JCM Scripted PIDS）
+
+### 环境要求
+
+- Minecraft **1.18.2** + Fabric
+- **MTR 4.0.5**
+- **JCM 2.3.0 或以上**
+
+### 导入步骤
+
+1. 在工具中导出序列帧，得到 `mtr_convert/` 文件夹。
+2. 把整个 `mtr_convert` 文件夹复制到：
+   ```
+   .minecraft/resourcepacks/
+   ```
+3. 进入游戏 → 选项 → 资源包，启用 `mtr_convert`。
+4. 放置 JCM 的 PIDS 方块，右键打开配置界面。
+5. 在预设列表中选择 **线路 LCD**。
+6. PIDS 就会按你导出的帧率播放动画。
+
+### `mtr_convert/` 目录结构
 
 ```text
-导出目录/
-├── sprite_sheet_1.png
-├── sprite_sheet_2.png
-├── playback.json
-├── preview.html
+mtr_convert/
+├── pack.mcmeta
 ├── README.txt
-├── mtr_pack/
-│   ├── textures/
-│   │   ├── sprite_sheet_1.png
-│   │   └── ...
-│   ├── playback.json
-│   ├── pack_info.json
-│   ├── preview.html
-│   └── README.txt
-└── mtr_convert/
-    ├── assets/
-    │   └── jsblock/
-    │       ├── textures/pids/<线路名>/...
-    │       ├── scripts/sprite_to_pids.js
-    │       └── joban_custom_resources.json
-    └── README.txt
+└── assets/
+    └── jsblock/
+        ├── joban_custom_resources.json
+        ├── scripts/
+        │   └── sprite_to_pids.js
+        └── textures/
+            └── pids/
+                └── line1/
+                    └── frames/
+                        ├── frame_0000.png
+                        ├── frame_0001.png
+                        └── ...
 ```
 
-### 本地预览
+### 注意事项
+
+- Minecraft 资源路径只能包含 `a-z`、`0-9`、`/`、`.`、`_`、`-`，不能包含中文目录名。
+- 当前导出固定使用 `line1` 作为纹理目录名；多条线路同时导出到同一目录会互相覆盖，建议每条线路单独导出到不同文件夹。
+- 脚本按帧切换纹理，不使用精灵图 UV 切帧（在 JCM 2.3.0 + 1.18.2 + 老显卡上 uv 可能不生效）。
+- 如 JCM 报 `FileNotFoundException` 或脚本异常，请确认资源包已启用、路径为纯 ASCII、帧数 `TOTAL` 与实际 `frame_*.png` 数量一致。
+
+---
+
+## 本地预览
 
 在导出目录执行：
 
@@ -91,60 +116,7 @@ npx serve .
 http://localhost:3000/preview.html
 ```
 
-> 不要直接用 `file://` 双击打开 `preview.html`，浏览器会拦截 `fetch('./playback.json')`。
-
----
-
-## playback.json 字段说明
-
-```json
-{
-  "name": "1号线",
-  "fps": 10,
-  "loop": true,
-  "frameWidth": 1024,
-  "frameHeight": 256,
-  "totalFrames": 450,
-  "totalDuration": 45,
-  "columns": 10,
-  "travelSeconds": 4,
-  "dwellSeconds": 2,
-  "generatedAt": "2026-12-26T09:06:04.134Z",
-  "sheets": [
-    {
-      "file": "sprite_sheet_1.png",
-      "startFrame": 0,
-      "frameCount": 320,
-      "columns": 10,
-      "rows": 32
-    }
-  ]
-}
-```
-
-| 字段 | 说明 |
-|---|---|
-| `name` | 线路名称 |
-| `fps` | 播放帧率 |
-| `loop` | 是否循环 |
-| `frameWidth` / `frameHeight` | 单帧像素尺寸（含屏幕边框） |
-| `totalFrames` / `totalDuration` | 总帧数 / 总时长（秒） |
-| `columns` | 每张精灵图列数 |
-| `travelSeconds` / `dwellSeconds` | 站间行驶 / 停靠时长 |
-| `sheets` | 每张精灵图的文件名、起始帧、帧数、列数、行数 |
-
----
-
-## JCM Scripted PIDS 转换参考
-
-导出目录中的 `mtr_convert/` 包含：
-
-- 复制后的精灵图纹理
-- `sprite_to_pids.js` 渲染脚本（按 `playback.json` 切帧绘制）
-- `joban_custom_resources.json` 预设注册参考
-- `README.txt` 使用说明
-
-> 不同 JCM 版本脚本 API 可能有差异，需要根据实际使用的 JCM 版本调整脚本与资源注册。当前内容为转换参考，不保证所有版本开箱即用。
+> 不要直接用 `file://` 双击打开 `preview.html`，浏览器会拦截 `fetch`。
 
 ---
 
@@ -168,14 +140,6 @@ npm run electron:build
 
 - `MTR-LCD-Studio-<version>-portable.exe`
 - `MTR-LCD-Studio-<version>-Setup.exe`
-
-### 技术栈
-
-- Electron 45
-- React 19 + TypeScript
-- Vite 8
-- html2canvas
-- electron-builder 26
 
 ---
 
@@ -213,15 +177,19 @@ mtr-lcd-studio/
 
 ## 常见问题
 
-### 为什么 `preview.html` 打开报 `Failed to fetch`？
+### 导出后 `mtr_convert` 放进游戏不显示预设？
 
-浏览器在 `file://` 下禁止 `fetch` 本地 JSON。请在导出目录执行 `npx serve .`，访问 `http://localhost:3000/preview.html`。
+检查游戏版本、MTR 与 JCM 版本是否匹配（MTR 4.0.5 + JCM 2.3.0+），资源包是否启用，`assets/jsblock/joban_custom_resources.json` 是否存在，纹理路径是否纯 ASCII。
 
-### 导出动画为什么后面很多重复帧？
+### PIDS 显示黑屏或感叹号？
 
-导出时间按“停靠 + 行驶”周期计算。若线路只有 2 站且导出时长很长，剩余时间会停在终点。建议导出时长 ≈ `(站数 - 1) × (停靠 + 行驶) + 1`。
+查看 `latest.log` 里 `[MTR Scripting via JCM]` 的报错。常见原因是纹理路径含中文、帧数 `TOTAL` 与实际帧数不一致、或纹理尺寸超出显卡支持范围。
 
-### 打包时下载超时怎么办？
+### 为什么不用精灵图 + UV 切帧？
+
+在 JCM 2.3.0 + 1.18.2 + 老显卡（如 GeForce 210）环境下，`Texture.uv()` 切帧不生效，会整张平铺。逐帧切换纹理是实测可用的方案。
+
+### 打包时下载超时？
 
 在同一个 CMD 窗口先执行：
 
@@ -236,3 +204,7 @@ set ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/ele
 ## 免责声明
 
 本项目为 Minecraft 社区工具，与 Mojang、MTR、JCM 官方无隶属关系。游戏内贴图与资源包使用请遵守对应平台和模组的许可与规范。
+
+## License
+
+MIT
