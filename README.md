@@ -239,16 +239,8 @@ set ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/ele
 
 再执行 `npm run electron:build`。
 
-### 为什么图标没变？
-
-确认 `build/icon.ico` 存在，`package.json` 中 `build.win.icon` 和 `electron/main.cjs` 的 `BrowserWindow.icon` 都指向它，重新打包即可。
-
 ---
 
 ## 免责声明
 
 本项目为 Minecraft 社区工具，与 Mojang、MTR、JCM 官方无隶属关系。游戏内贴图与资源包使用请遵守对应平台和模组的许可与规范。
-
-## License
-
-MIT
