@@ -189,16 +189,6 @@ mtr-lcd-studio/
 
 在 JCM 2.3.0 + 1.18.2 + 老显卡（如 GeForce 210）环境下，`Texture.uv()` 切帧不生效，会整张平铺。逐帧切换纹理是实测可用的方案。
 
-### 打包时下载超时？
-
-在同一个 CMD 窗口先执行：
-
-```cmd
-set ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/electron-builder-binaries/
-```
-
-再执行 `npm run electron:build`。
-
 ---
 
 ## 免责声明
