@@ -204,7 +204,3 @@ set ELECTRON_BUILDER_BINARIES_MIRROR=https://registry.npmmirror.com/-/binary/ele
 ## 免责声明
 
 本项目为 Minecraft 社区工具，与 Mojang、MTR、JCM 官方无隶属关系。游戏内贴图与资源包使用请遵守对应平台和模组的许可与规范。
-
-## License
-
-MIT
