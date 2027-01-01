@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { LcdCanvas } from './components/LcdCanvas'
 import { sampleLine as initialLine, initialTrainState } from './data/sampleLine'
 import type { TrainState, Line, TransferLine, Project } from './data/types'
-import { exportToPngSequence, exportToSpriteSheet } from './utils/exporter'
+import { exportToPngSequence } from './utils/exporter'
 import './App.css'
 
 function App() {
@@ -13,6 +13,7 @@ function App() {
 
   const currentLine =
     project.lines.find((l) => l.id === project.currentLineId) || project.lines[0]
+  const line = currentLine
 
   const setLine = (updater: Line | ((prev: Line) => Line)) => {
     setProject((prev) => {
@@ -23,8 +24,6 @@ function App() {
       return { ...prev, lines }
     })
   }
-
-  const line = currentLine
 
   const [trainState, setTrainState] = useState<TrainState>({
     ...initialTrainState,
@@ -47,18 +46,9 @@ function App() {
   const [isExporting, setIsExporting] = useState(false)
   const [exportStatus, setExportStatus] = useState('')
 
-  const [exportMode, setExportMode] = useState<'sequence' | 'spritesheet'>('spritesheet')
-  const [exportColumns, setExportColumns] = useState(10)
-  const [maxSheetWidth] = useState(10240)
-  const [maxSheetHeight] = useState(8192)
-
   const [exportTravelSeconds, setExportTravelSeconds] = useState(4)
   const [exportDwellSeconds, setExportDwellSeconds] = useState(2)
 
-  const stateRef = useRef(trainState)
-  stateRef.current = trainState
-
-  // 切换线路时重置列车状态
   useEffect(() => {
     setTrainState({
       ...initialTrainState,
@@ -141,13 +131,11 @@ function App() {
       const res = await window.electronAPI.openProject()
       if (res.success && res.data) {
         const data = res.data
-        // 兼容旧版单线路工程
         if (data.lines && Array.isArray(data.lines) && data.lines.length > 0) {
-          const p: Project = {
+          setProject({
             lines: data.lines,
             currentLineId: data.currentLineId || data.lines[0].id
-          }
-          setProject(p)
+          })
         } else if (data.stations) {
           const line: Line = data
           setProject({ lines: [line], currentLineId: line.id })
@@ -189,35 +177,17 @@ function App() {
     setIsPlaying(true)
     await new Promise((r) => setTimeout(r, 100))
 
-    if (exportMode === 'sequence') {
-      await exportToPngSequence(
-        exportDuration,
-        exportFps,
-        exportFolder,
-        (current, total) => setExportStatus(`正在导出: ${current} / ${total} 帧`),
-        (state) => setTrainState(state),
-        line.stations.length,
-        line.id,
-        exportTravelSeconds,
-        exportDwellSeconds
-      )
-    } else {
-      await exportToSpriteSheet(
-        exportDuration,
-        exportFps,
-        exportFolder,
-        exportColumns,
-        maxSheetWidth,
-        maxSheetHeight,
-        (current, total) => setExportStatus(`正在导出: ${current} / ${total} 帧`),
-        (state) => setTrainState(state),
-        line.stations.length,
-        line.id,
-        line.name,
-        exportTravelSeconds,
-        exportDwellSeconds
-      )
-    }
+    await exportToPngSequence(
+      exportDuration,
+      exportFps,
+      exportFolder,
+      (current, total) => setExportStatus(`正在导出: ${current} / ${total} 帧`),
+      (state) => setTrainState(state),
+      line.stations.length,
+      line.id,
+      exportTravelSeconds,
+      exportDwellSeconds
+    )
 
     if (window.electronAPI) {
       const orgRes = await window.electronAPI.organizeExportFolder({ folderPath: exportFolder })
@@ -281,12 +251,11 @@ function App() {
     setLine({ ...line, stations: newStations })
   }
 
-  // 线路管理
   const handleAddLine = () => {
     const newId = `l${Date.now()}`
     const newLine: Line = {
       id: newId,
-      name: `新线路`,
+      name: '新线路',
       nameEn: 'New Line',
       color: '#009A44',
       stations: [
@@ -294,10 +263,7 @@ function App() {
         { id: `s${Date.now()}2`, name: '终点', nameEn: 'End' }
       ]
     }
-    setProject(prev => ({
-      lines: [...prev.lines, newLine],
-      currentLineId: newId
-    }))
+    setProject(prev => ({ lines: [...prev.lines, newLine], currentLineId: newId }))
   }
 
   const handleSwitchLine = (id: string) => {
@@ -355,7 +321,6 @@ function App() {
 
         <aside className={`sidebar ${isSidebarOpen ? '' : 'collapsed'}`}>
           <div className="sidebar-content">
-            {/* 线路管理 */}
             <div className="panel-section">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
                 <h3 style={{ margin: 0 }}>线路管理</h3>
@@ -515,67 +480,30 @@ function App() {
       {showExportModal && (
         <div className="modal-overlay">
           <div className="modal-content">
-            <h2>导出</h2>
-            <div className="modal-form-group">
-              <label>导出模式:</label>
-              <select
-                value={exportMode}
-                onChange={(e) => setExportMode(e.target.value as 'sequence' | 'spritesheet')}
-                style={{ flex: 1, marginLeft: '12px', padding: '4px', background: '#1e1e1e', border: '1px solid #444', color: '#fff', borderRadius: '4px' }}
-              >
-                <option value="sequence">PNG 序列帧</option>
-                <option value="spritesheet">精灵图 + playback.json</option>
-              </select>
-            </div>
-
+            <h2>导出 PNG 序列帧</h2>
             <div className="modal-form-group">
               <label>导出帧率 (FPS):</label>
               <input type="number" value={exportFps} onChange={(e) => setExportFps(Number(e.target.value))} min={1} max={60} />
             </div>
-
             <div className="modal-form-group">
               <label>动画时长 (秒):</label>
               <input type="number" value={exportDuration} onChange={(e) => setExportDuration(Number(e.target.value))} min={1} max={300} />
             </div>
-
             <div className="modal-form-group">
               <label>每站停靠 (秒):</label>
-              <input
-                type="number"
-                value={exportDwellSeconds}
-                onChange={(e) => setExportDwellSeconds(Number(e.target.value))}
-                min={0}
-                max={60}
-              />
+              <input type="number" value={exportDwellSeconds} onChange={(e) => setExportDwellSeconds(Number(e.target.value))} min={0} max={60} />
             </div>
-
             <div className="modal-form-group">
               <label>站间行驶 (秒):</label>
-              <input
-                type="number"
-                value={exportTravelSeconds}
-                onChange={(e) => setExportTravelSeconds(Number(e.target.value))}
-                min={1}
-                max={60}
-              />
+              <input type="number" value={exportTravelSeconds} onChange={(e) => setExportTravelSeconds(Number(e.target.value))} min={1} max={60} />
             </div>
-
-            {exportMode === 'spritesheet' && (
-              <div className="modal-form-group">
-                <label>每行帧数:</label>
-                <input type="number" value={exportColumns} onChange={(e) => setExportColumns(Number(e.target.value))} min={1} max={50} />
-              </div>
-            )}
-
             <div className="modal-form-group">
               <label>导出目录:</label>
               <button onClick={handleSelectFolder} style={{ flex: 1, backgroundColor: '#444', color: '#fff', padding: '6px', border: 'none', borderRadius: '4px', cursor: 'pointer', textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                 {exportFolder || '点击选择文件夹...'}
               </button>
             </div>
-
             {exportStatus && <div style={{ color: '#00ff00', marginTop: '16px', fontSize: '14px' }}>{exportStatus}</div>}
-
             <div className="modal-actions">
               <button onClick={() => setShowExportModal(false)} disabled={isExporting} style={{ padding: '8px 16px', borderRadius: '4px', border: 'none', cursor: isExporting ? 'not-allowed' : 'pointer' }}>取消</button>
               <button onClick={handleStartExport} disabled={isExporting} style={{ padding: '8px 16px', borderRadius: '4px', border: 'none', cursor: isExporting ? 'not-allowed' : 'pointer', backgroundColor: isExporting ? '#555' : '#00ff00', color: '#000', fontWeight: 'bold' }}>{isExporting ? '正在渲染中...' : '开始导出'}</button>
