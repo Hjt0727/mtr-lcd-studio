@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 import { LcdCanvas } from './components/LcdCanvas'
 import { sampleLine as initialLine, initialTrainState } from './data/sampleLine'
 import type { TrainState, Line, TransferLine, Project } from './data/types'
